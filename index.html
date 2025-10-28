@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Study Buddy Vending Machine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* General Body Styles */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column; /* Changed to column to stack machine and controls */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Vending Machine Container (The Main Body) */
+        .vending-machine {
+            width: 380px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            padding: 25px 25px 15px 25px; 
+            text-align: center;
+            border: 2px solid #e0e0e0;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px; 
+        }
+
+        /* Header */
+        h1 {
+            font-family: 'Merriweather', serif;
+            color: #343a40;
+            font-size: 1.7em;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Display Area */
+        .display {
+            background-color: #4a6fa5;
+            color: #ffffff;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: 1px solid #3a5b8a;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease; 
+        }
+
+        /* Product Grid */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px; 
+        }
+
+        .product {
+            background-color: #f0f4f8;
+            padding: 10px 5px;
+            border-radius: 8px;
+            border: 1px solid #d0d7de;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .product:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Product Details */
+        .product-icon {
+            font-size: 1.8em;
+            margin-bottom: 5px;
+            display: block;
+            line-height: 1;
+        }
+
+        .product-code {
+            font-weight: bold;
+            color: #dc3545;
+            display: block;
+            margin-bottom: 3px;
+            font-size: 0.85em;
+        }
+
+        .product-name {
+            font-size: 0.75em;
+            margin: 3px 0;
+            line-height: 1.2;
+            min-height: 35px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .product-price {
+            font-size: 0.95em;
+            color: #28a745;
+            font-weight: bold;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Controls Area */
+        .controls {
+            width: 380px; 
+            background-color: #e9ecef;
+            padding: 18px;
+            border-radius: 8px;
+            color: #343a40;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            border: 1px solid #dee2e6;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05); 
+        }
+
+        .controls p {
+            margin: 0;
+            font-size: 0.9em;
+            color: #6c757d;
+        }
+
+        .controls p strong {
+            color: #007bff;
+        }
+
+        .input-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        input[type="text"], select {
+            flex-grow: 1;
+            padding: 9px;
+            border: 1px solid #ced4da;
+            border-radius: 5px;
+            text-align: center;
+            font-size: 1em;
+            font-weight: bold;
+            background-color: #ffffff;
+            color: #495057;
+            outline: none;
+            transition: border-color 0.1s ease;
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: #80bdff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+
+        button {
+            padding: 9px 18px;
+            background-color: #007bff;
+            color: #ffffff;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.1s ease, box-shadow 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-drop-area {
+            font-size: 0.9em;
+            color: #6c757d;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="vending-machine">
+        <h1>🎓 The Study Buddy Vending Machine 📚</h1>
+        <div class="display" id="machine-display">
+            CHOOSE YOUR STUDY AID!
+        </div>
+
+        <div class="products-grid">
+            <div class="product" data-code="A1" data-name="Smart Coffee Shot">
+                <span class="product-icon">☕</span>
+                <span class="product-code">A1</span>
+                <span class="product-name">Smart Coffee Shot (Focus Blend)</span>
+                <span class="product-price">NT$50</span>
+            </div>
+
+            <div class="product" data-code="A2" data-name="Power Bank Rental">
+                <span class="product-icon">🔋</span>
+                <span class="product-code">A2</span>
+                <span class="product-name">Power Bank Rental (1 Hour)</span>
+                <span class="product-price">NT$30</span>
+            </div>
+
+            <div class="product" data-code="A3" data-name="Mini Notepad">
+                <span class="product-icon">💡</span>
+                <span class="product-code">A3</span>
+                <span class="product-name">"Eureka!" Idea Bulb (Mini Notepad)</span>
+                <span class="product-price">NT$45</span>
+            </div>
+
+            <div class="product" data-code="B1" data-name="Premium Gel Pen">
+                <span class="product-icon">🖊️</span>
+                <span class="product-code">B1</span>
+                <span class="product-name">Premium Gel Pen (Smooth Flow)</span>
+                <span class="product-price">NT$25</span>
+            </div>
+
+            <div class="product" data-code="B2" data-name="Apple Slices">
+                <span class="product-icon">🍎</span>
+                <span class="product-code">B2</span>
+                <span class="product-name">Brain Fuel Apple Slices (Fresh)</span>
+                <span class="product-price">NT$35</span>
+            </div>
+
+            <div class="product" data-code="B3" data-name="Quiet Zone Earplugs">
+                <span class="product-icon">🔇</span>
+                <span class="product-code">B3</span>
+                <span class="product-name">Quiet Zone Earplugs (Pair)</span>
+                <span class="product-price">NT$60</span>
+            </div>
+
+            <div class="product" data-code="C1" data-name="Emergency Band-Aid">
+                <span class="product-icon">🩹</span>
+                <span class="product-code">C1</span>
+                <span class="product-name">Emergency Band-Aid (Tiny Kit)</span>
+                <span class="product-price">NT$20</span>
+            </div>
+
+            <div class="product" data-code="C2" data-name="Nap Pillow">
+                <span class="product-icon">😴</span>
+                <span class="product-code">C2</span>
+                <span class="product-name">5-Minute Power Nap Pillow (Inflatable)</span>
+                <span class="product-price">NT$90</span>
+            </div>
+
+            <div class="product" data-code="C3" data-name="Hydration Water">
+                <span class="product-icon">💧</span>
+                <span class="product-code">C3</span>
+                <span class="product-name">Hydration Boost Water (Small Bottle)</span>
+                <span class="product-price">NT$20</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <p>Select a Bill to Pay (NTD):</p>
+        <div class="input-box">
+            <select id="bill-select">
+                <option value="5">NT$5</option>
+                <option value="10">NT$10</option>
+                <option value="50">NT$50</option>
+                <option value="100">NT$100</option>
+                <option value="500">NT$500</option>
+                <option value="1000">NT$1000</option>
+            </select>
+            <input type="text" id="code-input" placeholder="Enter Code (e.g., A1)" maxlength="2" />
+            <button id="get-button">GET</button>
+        </div>
+        <p class="product-drop-area" id="drop-area">👇 Your item will appear here</p>
+    </div>
+
+    <script>
+        const products = {
+            'A1': { name: 'Smart Coffee Shot', price: 50, icon: '☕' },
+            'A2': { name: 'Power Bank Rental', price: 30, icon: '🔋' },
+            'A3': { name: 'Mini Notepad', price: 45, icon: '💡' },
+            'B1': { name: 'Premium Gel Pen', price: 25, icon: '🖊️' },
+            'B2': { name: 'Apple Slices', price: 35, icon: '🍎' },
+            'B3': { name: 'Quiet Zone Earplugs', price: 60, icon: '🔇' },
+            'C1': { name: 'Emergency Band-Aid', price: 20, icon: '🩹' },
+            'C2': { name: 'Nap Pillow', price: 90, icon: '😴' },
+            'C3': { name: 'Hydration Water', price: 20, icon: '💧' }
+        };
+
+        const display = document.getElementById('machine-display');
+        const input = document.getElementById('code-input');
+        const button = document.getElementById('get-button');
+        const dropArea = document.getElementById('drop-area');
+        const billSelect = document.getElementById('bill-select');
+
+        button.addEventListener('click', () => {
+            const code = input.value.toUpperCase();
+            input.value = '';  // Clear input after click
+            const selectedBill = parseInt(billSelect.value);
+            const product = products[code];
+
+            if (!product) {
+                display.innerText = 'ERROR: INVALID CODE! 🚫';
+                display.style.backgroundColor = '#dc3545';
+                dropArea.innerText = 'Please check the item code.';
+                return;
+            }
+
+            if (selectedBill < product.price) {
+                display.innerText = 'ERROR: INSUFFICIENT FUNDS! 💸';
+                display.style.backgroundColor = '#dc3545';
+                dropArea.innerText = `You need NT$${product.price - selectedBill} more.`;
+                return;
+            }
+
+            // Successful payment
+            display.innerText = `PAYMENT ACCEPTED. DISPENSING ${product.name}...`;
+            display.style.backgroundColor = '#28a745';
+            dropArea.innerText = '';
+
+            // Create a falling item animation
+            const fallingItem = document.createElement('div');
+            fallingItem.classList.add('falling-item');
+            fallingItem.textContent = product.icon;
+            dropArea.appendChild(fallingItem);
+
+            // After animation ends
+            setTimeout(() => {
+                dropArea.innerText = `✅ SUCCESS! Get your product now: ${product.icon} ${product.name}`;
+            }, 1500);
+
+            // Reset messages after 4 seconds
+            setTimeout(() => {
+                display.innerText = 'CHOOSE YOUR STUDY AID!';
+                display.style.backgroundColor = '#4a6fa5';
+            }, 4000);
+        });
+
+        // Click event for selecting product via the grid
+        document.querySelectorAll('.product').forEach(item => {
+            item.addEventListener('click', function() {
+                const code = this.getAttribute('data-code');
+                const name = this.getAttribute('data-name');
+                input.value = code;
+                display.innerText = `SELECTED: ${name} (${code})`;
+                dropArea.innerText = `Press 'GET' to buy!`;
+            });
+        });
+    </script>
+</body>
+</html>
